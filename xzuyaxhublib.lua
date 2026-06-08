@@ -1517,12 +1517,25 @@ function XZuYaX_HUB:_Rounding(num: number, numDecimalPlaces: number) : number
     return math.floor(num * mult + 0.5) / mult;
 end;
 
-function XZuYaX_HUB:_Animation(Self: Instance , Info: TweenInfo , Property :{[K] : V})
-    local Tween = TweenService:Create(Self , Info or TweenInfo.new(0.25) , Property);
+function XZuYaX_HUB:_Animation(Self: Instance, Info: TweenInfo, Property: {[any]: any})
+    -- Deteksi jika properti Size dikenali sebagai UDim
+    for propName, targetValue in pairs(Property) do
+        if propName == "Size" and typeof(targetValue) == "UDim2" then
+            -- Cek apakah Self.Size bertipe UDim2 (seharusnya)
+            local success, _ = pcall(function()
+                local test = Self.Size
+            end)
+            if not success then
+                -- Fallback: set langsung
+                Self.Size = targetValue
+                return nil
+            end
+        end
+    end
 
-    Tween:Play();
-
-    return Tween;
+    local Tween = TweenService:Create(Self, Info or TweenInfo.new(0.25), Property)
+    Tween:Play()
+    return Tween
 end;
 
 function XZuYaX_HUB:_Input(Frame : Frame , Callback : () -> ()) : TextButton
@@ -6413,6 +6426,10 @@ function XZuYaX_HUB.new(Config : Window)
     XZuYaX_HUB:_Animation(MainFrame,TweenInfo.new(1,Enum.EasingStyle.Quint,Enum.EasingDirection.InOut),{
         Size = Config.Scale
     });
+    local TweenSize = TweenService:Create(MainFrame, TweenInfo.new(1, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
+    Size = UDim2.new(Config.Scale.X.Scale, Config.Scale.X.Offset, Config.Scale.Y.Scale, Config.Scale.Y.Offset)
+});
+TweenSize:Play();
 
     UICorner.Parent = MainFrame
 
